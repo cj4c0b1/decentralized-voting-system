@@ -1,0 +1,35 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_24-9ed0c5d09e1f0064b6d5bfbd4800685181157808",
+  "solcVersion": "0.8.24",
+  "solcLongVersion": "0.8.24+commit.e11b9ed9",
+  "userSourceNameMap": {
+    "contracts/Voting.sol": "project/contracts/Voting.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "shanghai",
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Voting.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\ncontract Voting {\n    struct Candidate {\n        string name;\n        uint voteCount;\n    }\n\n    address public owner;\n    Candidate[] public candidates;\n    mapping(address => bool) public hasVoted;\n\n    event CandidateAdded(string name);\n    event VoteCasted(address voter, uint candidateIndex);\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Only owner can perform this action\");\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function addCandidate(string memory _name) public onlyOwner {\n        candidates.push(Candidate({\n            name: _name,\n            voteCount: 0\n        }));\n        emit CandidateAdded(_name);\n    }\n\n    function vote(uint _candidateIndex) public {\n        require(!hasVoted[msg.sender], \"You have already voted.\");\n        require(_candidateIndex < candidates.length, \"Invalid candidate index.\");\n\n        candidates[_candidateIndex].voteCount++;\n        hasVoted[msg.sender] = true;\n\n        emit VoteCasted(msg.sender, _candidateIndex);\n    }\n\n    function getCandidates() public view returns (Candidate[] memory) {\n        return candidates;\n    }\n\n    function getWinner() public view returns (string memory winnerName) {\n        uint winningVoteCount = 0;\n        for (uint i = 0; i < candidates.length; i++) {\n            if (candidates[i].voteCount > winningVoteCount) {\n                winningVoteCount = candidates[i].voteCount;\n                winnerName = candidates[i].name;\n            }\n        }\n    }\n}\n"
+      }
+    }
+  }
+}
